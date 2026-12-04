@@ -295,17 +295,18 @@ body{
 .panel-title{
   font-size: 1rem;
   font-weight: 600;
-  color: var();
+  color: var(--text-primary);
 }
 
 .hourly-strip{
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(84px, 1fr);
-  gap: 0.75rem;
-  overflow-x: auto;
+  grid-auto-columns: minmax(75px, 1fr);
+  gap: 0.25rem;
+  overflow-x: scroll;
   padding-bottom: 0.5rem;
   width: 80vw;
+  min-width: 0;
 }
 
 .hour-item{
@@ -320,7 +321,7 @@ body{
 
 .hour-time{
   font-size: 0.8rem;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .hour-temp{
@@ -330,17 +331,18 @@ body{
 
 .daily-list{
   display: grid;
-  gap: 0.65rem;
+  gap: 0.75rem;
 }
 
 .day-row{
   display: grid;
   grid-template-columns: 1.2fr 1fr 0.8fr 1.2fr;
   align-items: center;
-  padding: 0.65rem 0.85rem;
+  padding: 0.35rem 0.45rem;
   background: var(--bg-elevated);
   border-radius: var(--radius-md);
   font-size: 0.92rem;
+  height: 10vh;
 }
 
 .day-rain{
@@ -358,7 +360,7 @@ body{
   font-weight: 400;
 }
 
-@media(max-width: 600px){
+@media(min-width: 600px){
   .current-temp{
     font-size: 3.1rem;
   }
@@ -369,5 +371,13 @@ body{
   
   .day-desc{
     display: none;
+  }
+  
+  .hourly-strip{
+    display: flex;
+  }
+  
+  .hour-item{
+    width: 100%;
   }
 }
