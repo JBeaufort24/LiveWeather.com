@@ -9,7 +9,7 @@
   --hero-gradient: linear-gradient(135deg, rgb(26, 35, 62) 0%, rgb(126, 135, 162) 100%);
   --radius-lg: 8px;
   --radius-md: 6px;
-  --trasition: 0.2s ease;
+  --transition: 0.2s ease;
 }
 
 .search-form{
@@ -127,4 +127,247 @@ body{
 
 .btn-primary:hover{
   filter: brightness(1.08);
+}
+
+/*Unit Troggle*/
+.unit-btn{
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.unit-btn.active{
+  background: var(--accent-color);
+  color: #0b1120;
+}
+
+/*Recent Chips*/
+.recent-cities{
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.chip{
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  padding: 0.3rem 0.8rem;
+  border-radius: 100px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.chip:hover{
+  border-color: var(--accent-color);
+  color: var(--text-primary);
+}
+
+/*Status Banner*/
+.status-banner{
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 1.25rem;
+  font-size: 0.92rem;
+}
+
+.status-banner.error{
+  border-color: #f87171;
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.35);
+}
+
+.hidden{
+  display: none;
+}
+
+/*Dashboard Layout*/
+.dashboard{
+  display: grid;
+  gap: 1.25rem;
+}
+
+.dashboard.loading{
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.hero-card{
+  background: var(--hero-gradient);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+}
+
+.hero-main{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.location-time{
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  margin-top: 0.25rem;
+}
+
+.temp-block{
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.current-temp{
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04rem;
+}
+
+.condition-meta{
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.condition-icon{
+  font-size: 1.75rem;
+}
+
+.condition-text{
+  font-weight: 600;
+}
+
+.high-low{
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+/*Telemetry Grid*/
+.telemetry-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.metric-card, .panel{
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+.metric-card{
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.metric-label{
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04rem;
+}
+
+.metric-value{
+  font-size: 1.65rem;
+  font-weight: 700;
+}
+
+.metric-sub{
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+/*Hourly & Daily Panels*/
+.panel-title{
+  font-size: 1rem;
+  font-weight: 600;
+  color: var();
+}
+
+.hourly-strip{
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(84px, 1fr);
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  width: 80vw;
+}
+
+.hour-item{
+  background: var(--bg-elevated);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.hour-time{
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.hour-temp{
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.daily-list{
+  display: grid;
+  gap: 0.65rem;
+}
+
+.day-row{
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.8fr 1.2fr;
+  align-items: center;
+  padding: 0.65rem 0.85rem;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-md);
+  font-size: 0.92rem;
+}
+
+.day-rain{
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.day-temps{
+  text-align: right;
+  font-weight: 600;
+}
+
+.day-low{
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+@media(max-width: 600px){
+  .current-temp{
+    font-size: 3.1rem;
+  }
+  
+  .day-row{
+    grid-template-columns: 1fr 0.6fr 1fr;
+  }
+  
+  .day-desc{
+    display: none;
+  }
 }
