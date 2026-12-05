@@ -1,5 +1,3 @@
-const locateBtn = document.getElementById("locate-btn");
-
 const STORAGE_KEY = "atmosphere_recent_cities";
 
 // Centralized application state (stores raw metric values for instant unit conversion)
@@ -17,6 +15,7 @@ const recentContainer = document.getElementById("recent-cities");
 const statusBanner = document.getElementById("status-banner");
 const dashboard = document.getElementById("dashboard");
 const unitButtons = document.querySelectorAll(".unit-btn");
+const locateBtn = document.getElementById("locate-btn");
 
 // WMO Weather Code Mapper
 function decodeWeatherCode(code) {
@@ -63,6 +62,125 @@ function setStatus(message, isError = false) {
   statusBanner.classList.remove("hidden");
   statusBanner.classList.toggle("error", isError);
 }
+
+// Shared Forecast Fetcher by Coordinates
+async function fetchWeatherByCoords(latitude, longitude, placeMeta, saveToRecent = true) {
+  dashboard.classList.add("loading");
+
+  try {
+    const weatherUrl =
+      `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
+      `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m` +
+      `&hourly=temperature_2m,weather_code` +
+      `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
+      `&timezone=auto&forecast_days=7`;
+
+    const weatherRes = await fetch(weatherUrl);
+    if (!weatherRes.ok) throw new Error("Forecast data unavailable.");
+
+    const weatherData = await weatherRes.json();
+
+    state.location = {
+      name: placeMeta.name,
+      country: placeMeta.country || "",
+      timezone: weatherData.timezone
+    };
+    state.weather = weatherData;
+
+    if (saveToRecent && placeMeta.name !== "Current Location") {
+      saveRecentCity(placeMeta.name);
+    }
+
+    setStatus(null);
+    renderDashboard();
+  } catch (err) {
+    setStatus(err.message, true);
+  } finally {
+    dashboard.classList.remove("loading");
+  }
+}
+
+// Forward Geocode by City Name
+async function fetchCityWeather(cityName) {
+  setStatus(`Loading forecast for ${cityName}...`);
+
+  try {
+    const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=en&format=json`;
+    const geoRes = await fetch(geoUrl);
+    if (!geoRes.ok) throw new Error("Geocoding service unavailable.");
+
+    const geoData = await geoRes.json();
+    if (!geoData.results || geoData.results.length === 0) {
+      throw new Error(`No matching location found for "${cityName}".`);
+    }
+
+    const place = geoData.results[0];
+    await fetchWeatherByCoords(place.latitude, place.longitude, {
+      name: place.name,
+      country: place.country || ""
+    });
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+}
+
+// Browser Geolocation + Reverse Geocoding
+function handleUseMyLocation() {
+  if (!("geolocation" in navigator)) {
+    setStatus("Geolocation is not supported by your browser.", true);
+    return;
+  }
+
+  setStatus("Requesting your location...");
+  locateBtn.disabled = true;
+
+  navigator.geolocation.getCurrentPosition(
+    async position => {
+      const { latitude, longitude } = position.coords;
+
+      try {
+        // Reverse geocode coordinates into a human-readable city/town name
+        const revUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`;
+        const revRes = await fetch(revUrl);
+        const revData = revRes.ok ? await revRes.json() : {};
+
+        const cityName =
+          revData.city || revData.locality || revData.principalSubdivision || "Current Location";
+        const countryName = revData.countryName || "";
+
+        await fetchWeatherByCoords(
+          latitude,
+          longitude,
+          { name: cityName, country: countryName },
+          true
+        );
+      } catch {
+        // Fallback if reverse geocoding fails—weather still loads via coordinates
+        await fetchWeatherByCoords(
+          latitude,
+          longitude,
+          { name: "Current Location", country: "" },
+          false
+        );
+      } finally {
+        locateBtn.disabled = false;
+      }
+    },
+    error => {
+      locateBtn.disabled = false;
+      const errorMessages = {
+        1: "Location permission denied. Enable location access in your browser settings or search manually.",
+        2: "Unable to determine your position right now.",
+        3: "Location request timed out. Please try again."
+      };
+      setStatus(errorMessages[error.code] || "Unable to retrieve your location.", true);
+    },
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+  );
+}
+
+// Add this event listener alongside your existing listeners
+locateBtn.addEventListener("click", handleUseMyLocation);
 
 // Fetch Coordinates & Forecast from Open-Meteo
 async function fetchCityWeather(cityName) {
